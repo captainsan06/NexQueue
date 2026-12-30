@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: localdemo
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+  api:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      DATABASE_URL: postgres://postgres:localdemo@postgres:5432/postgres?sslmode=disable
+      REDIS: redis:6379
+      CONTAINER: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  worker:
+    build: .
+    command: ["worker"]
+    environment:
+      SERVER: api:9091
+    depends_on: [api]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:11.5.2
+    volumes: ["./provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro","./source.yaml:/etc/grafana/provisioning/datasources/source.yaml:ro","./dashboard.json:/var/lib/grafana/dashboards/jobs.json:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  pgdata:

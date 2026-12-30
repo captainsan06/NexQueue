@@ -1,0 +1,1 @@
+{"title":"NexQueue","uid":"nexqueue","schemaVersion":39,"refresh":"5s","panels":[{"id":1,"type":"timeseries","title":"Jobs by state","datasource":{"type":"prometheus","uid":"prom"},"gridPos":{"x":0,"y":0,"w":24,"h":14},"targets":[{"refId":"A","expr":"nexqueue_jobs","legendFormat":"{{state}}"}]}]}

@@ -1,0 +1,7 @@
+node_modules/
+*.exe
+jobs.json
+jobs.tmp
+__pycache__/
+.env
+.git/

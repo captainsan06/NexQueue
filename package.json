@@ -1,0 +1,21 @@
+{
+  "name": "nexqueue",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "go test -buildvcs=false ./...",
+    "build": "esbuild app.tsx --bundle --minify --outfile=app.js && tailwindcss -i input.css --content ./app.tsx -o style.css --minify"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "prettier": "^3.10.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.17"
+  }
+}
