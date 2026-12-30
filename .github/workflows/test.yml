@@ -1,0 +1,42 @@
+name: Verify NexQueue
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: go build -o NexQueue.exe .
+      - shell: pwsh
+        run: |
+          $server = Start-Process .\NexQueue.exe -PassThru
+          try {
+            Start-Sleep 4
+            python smoke.py
+            if ($LASTEXITCODE) { exit 1 }
+          } finally { Stop-Process -Id $server.Id }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexQueue-Windows
+          path: |
+            NexQueue.exe
+            Start.bat
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --scale worker=2
+      - run: |
+          sleep 12
+          python3 smoke.py 5
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS http://localhost:9090/-/ready
+          docker compose exec -T redis redis-cli info commandstats | grep cmdstat_zpopmin
+          docker compose exec -T postgres psql -U postgres -Atc 'SELECT count(*) FROM snapshots' | grep '^1$'
+      - if: always()
+        run: docker compose down -v
