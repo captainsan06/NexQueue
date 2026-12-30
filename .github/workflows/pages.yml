@@ -1,0 +1,40 @@
+name: Publish NexQueue demo
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm ci
+          mkdir dist
+          cp style.css worker.js "$(go env GOROOT)/misc/wasm/wasm_exec.js" dist/
+          sed 's|="/|="./|g' index.html > dist/index.html
+          GOOS=js GOARCH=wasm go build -ldflags='-s -w' -o dist/jobs.wasm webassembly.go
+          ./node_modules/.bin/esbuild demo.tsx --bundle --minify --outfile=dist/app.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
