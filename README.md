@@ -1,6 +1,6 @@
 # NexQueue
  
-[Run the interactive demo](https://nexqueue-captainsan06.flashyserval129.chatgpt.site) · Go WebAssembly in browser workers. Each visitor has an independent queue that resets on refresh. The server version below uses gRPC workers and persistent storage.
+[Run the interactive demo](https://captainsan06.github.io/NexQueue/) · Go WebAssembly in browser workers. Each visitor has an independent queue that resets on refresh. The server version below uses gRPC workers and persistent storage.
 
 
 ## Run on Windows x64
